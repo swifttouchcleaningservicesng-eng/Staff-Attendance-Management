@@ -1,0 +1,1610 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Living Faith Church Worldwide — Personal Service Department</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Public+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+:root{
+  --paper:#FBF7F0;
+  --paper-line:#E8DFCF;
+  --ink:#241B1D;
+  --ink-soft:#6B5F61;
+  --maroon:#6E1423;
+  --maroon-deep:#3E0A13;
+  --gold:#C9A227;
+  --gold-soft:#F0E3B4;
+  --green:#2F6B4F;
+  --green-soft:#DCEAE2;
+  --brick:#A5402F;
+  --brick-soft:#F1DCD5;
+  --card:#FFFFFF;
+  --radius:10px;
+  --shadow: 0 1px 2px rgba(62,10,19,.06), 0 8px 24px -12px rgba(62,10,19,.20);
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{ font-family:'Public Sans', sans-serif; background:var(--paper); color:var(--ink); -webkit-font-smoothing:antialiased; }
+h1,h2,h3,.display{ font-family:'Fraunces', serif; }
+::selection{ background:var(--gold-soft); }
+:focus-visible{ outline:2px solid var(--maroon); outline-offset:2px; }
+
+.app{ display:flex; min-height:100vh; }
+
+.sidebar{ width:246px; flex-shrink:0; background:var(--maroon-deep); color:#F3E9DF; display:flex; flex-direction:column; padding:22px 0 16px; }
+.brand{ padding:0 20px 20px; border-bottom:1px solid rgba(243,233,223,.14); margin-bottom:6px; }
+.brand .mark{ width:36px;height:36px;border-radius:8px; background:linear-gradient(155deg,var(--gold),#9c7c1a); display:flex;align-items:center;justify-content:center; font-family:'Fraunces',serif; font-weight:700; color:var(--maroon-deep); font-size:14px; margin-bottom:10px; }
+.brand .name{ font-family:'Fraunces',serif; font-size:15.5px; font-weight:600; line-height:1.3; color:#fff;}
+.brand .tag{ font-size:11px; color:#D8C4B8; margin-top:6px; letter-spacing:.03em; text-transform:uppercase;}
+
+.navlist{ list-style:none; margin:8px 0 0; padding:0; flex:1; }
+.navtab{ display:flex; align-items:center; gap:11px; width:100%; text-align:left; background:none; border:none; cursor:pointer; color:#D8C4B8; font-family:'Public Sans',sans-serif; font-size:13.6px; font-weight:600; padding:12px 20px 12px 22px; border-left:3px solid transparent; transition:.15s background,.15s color,.15s border-color; }
+.navtab svg{ width:17px;height:17px; flex-shrink:0; opacity:.85;}
+.navtab:hover{ background:rgba(255,255,255,.05); color:#fff; }
+.navtab.active{ background:var(--paper); color:var(--maroon-deep); border-left-color:var(--gold); }
+.navtab.active svg{ opacity:1; }
+.sidebar-foot{ padding:14px 20px 0; margin-top:10px; border-top:1px solid rgba(243,233,223,.14); font-size:11.5px; color:#C9B3A6; line-height:1.5; }
+.sync-pill{ display:flex; align-items:center; gap:7px; font-size:11px; color:#C9B3A6; margin-top:10px; }
+.sync-dot{ width:7px;height:7px;border-radius:50%; background:#5FA382; flex-shrink:0; animation:pulse 2s infinite; }
+.sync-dot.busy{ background:var(--gold); animation:pulse .7s infinite; }
+@keyframes pulse{ 0%,100%{opacity:1;} 50%{opacity:.35;} }
+
+.main{ flex:1; min-width:0; display:flex; flex-direction:column; }
+.topbar{ background:var(--card); border-bottom:1px solid var(--paper-line); padding:16px 30px; display:flex; align-items:center; justify-content:space-between; gap:20px; flex-wrap:wrap; }
+.topbar h1{ font-size:21px; margin:0; font-weight:600; }
+.term-ribbon{ display:flex; align-items:center; gap:12px; background:var(--paper); border:1px solid var(--paper-line); border-radius:100px; padding:7px 16px; font-size:12.5px; color:var(--ink-soft); }
+.term-ribbon .pip{ width:8px;height:8px;border-radius:50%; background:var(--green); flex-shrink:0;}
+
+.content{ padding:26px 30px 60px; flex:1; }
+.section{ display:none; animation:fade .25s ease; }
+.section.active{ display:block; }
+@keyframes fade{ from{opacity:0; transform:translateY(4px);} to{opacity:1; transform:none;} }
+
+.section-head{ margin-bottom:18px; }
+.section-head h2{ font-size:24px; margin:0 0 4px; font-weight:600; }
+.section-head p{ margin:0; color:var(--ink-soft); font-size:14px; max-width:640px; }
+
+.grid{ display:grid; gap:16px; }
+.grid.kpis{ grid-template-columns:repeat(4,1fr); margin-bottom:20px; }
+.grid.two{ grid-template-columns:1.3fr 1fr; align-items:start; }
+.card{ background:var(--card); border:1px solid var(--paper-line); border-radius:var(--radius); box-shadow:var(--shadow); padding:18px 20px; }
+.card h3{ font-size:14.5px; margin:0 0 12px; font-weight:600; display:flex; align-items:center; gap:8px; justify-content:space-between; }
+.kpi .top{ display:flex; justify-content:space-between; align-items:flex-start; }
+.kpi .label{ font-size:12.5px; color:var(--ink-soft); font-weight:600; text-transform:uppercase; letter-spacing:.04em;}
+.kpi .value{ font-family:'Fraunces',serif; font-size:30px; font-weight:600; margin:6px 0 2px; }
+.kpi .delta{ font-size:12px; font-weight:600; }
+.kpi .delta.up{ color:var(--green); }
+.kpi .delta.down{ color:var(--brick); }
+.kpi .icon{ width:34px;height:34px;border-radius:8px; display:flex;align-items:center;justify-content:center; flex-shrink:0; }
+.kpi .icon svg{ width:17px;height:17px; }
+.kpi.c1 .icon{ background:var(--gold-soft); color:#8A6416; }
+.kpi.c2 .icon{ background:var(--green-soft); color:var(--green); }
+.kpi.c3 .icon{ background:var(--brick-soft); color:var(--brick); }
+.kpi.c4 .icon{ background:#F0E3EE; color:var(--maroon); }
+
+.barsviz{ display:flex; align-items:flex-end; gap:10px; height:170px; padding:6px 4px 0; overflow-x:auto; }
+.barcol{ flex:1; min-width:34px; display:flex; flex-direction:column; align-items:center; gap:6px; height:100%; justify-content:flex-end;}
+.barcol .bar{ width:100%; max-width:30px; border-radius:5px 5px 2px 2px; background:linear-gradient(180deg,var(--maroon),var(--maroon-deep)); }
+.barcol .n{ font-family:'IBM Plex Mono',monospace; font-size:11px; font-weight:600; color:var(--ink-soft); }
+.barcol .lbl{ font-size:9.5px; color:var(--ink-soft); text-align:center; line-height:1.2; writing-mode:vertical-rl; transform:rotate(180deg); height:60px; }
+
+.rowlist{ list-style:none; margin:0; padding:0; }
+.rowlist li{ display:flex; justify-content:space-between; gap:10px; padding:9px 0; border-bottom:1px dashed var(--paper-line); font-size:13.5px; }
+.rowlist li:last-child{ border-bottom:none; }
+
+.btn{ font-family:'Public Sans',sans-serif; font-weight:600; font-size:13px; cursor:pointer; border-radius:7px; border:1px solid transparent; padding:9px 15px; display:inline-flex; align-items:center; gap:7px; transition:.15s all; }
+.btn.primary{ background:var(--maroon); color:#fff; }
+.btn.primary:hover{ background:var(--maroon-deep); }
+.btn.gold{ background:var(--gold); color:var(--maroon-deep); }
+.btn.gold:hover{ background:#b18e21; }
+.btn.ghost{ background:transparent; border-color:var(--paper-line); color:var(--ink); }
+.btn.ghost:hover{ background:var(--paper); }
+.btn.sm{ padding:6px 11px; font-size:12px; }
+.btn:disabled{ opacity:.5; cursor:not-allowed; }
+select,input[type=text],input[type=search],input[type=number],input[type=date],input[type=password]{ font-family:'Public Sans',sans-serif; font-size:13px; padding:8px 11px; border-radius:7px; border:1px solid var(--paper-line); background:#fff; color:var(--ink); }
+.toolbar{ display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-bottom:16px; }
+.chip{ padding:7px 14px; border-radius:100px; border:1px solid var(--paper-line); background:#fff; font-size:12.8px; font-weight:600; color:var(--ink-soft); cursor:pointer; }
+.chip.active{ background:var(--maroon); border-color:var(--maroon); color:#fff; }
+
+.tablewrap{ overflow-x:auto; max-height:560px; overflow-y:auto; }
+table{ width:100%; border-collapse:collapse; font-size:13.4px; }
+th{ text-align:left; font-size:11.5px; text-transform:uppercase; letter-spacing:.04em; color:var(--ink-soft); padding:0 12px 10px; border-bottom:2px solid var(--ink); font-weight:600; position:sticky; top:0; background:#fff; }
+td{ padding:11px 12px; border-bottom:1px solid var(--paper-line); vertical-align:middle; }
+tr:last-child td{ border-bottom:none; }
+.avatar{ width:28px;height:28px;border-radius:50%; background:var(--gold-soft); color:#8A6416; display:inline-flex; align-items:center; justify-content:center; font-size:11.5px; font-weight:700; margin-right:9px; font-family:'Fraunces',serif; flex-shrink:0; }
+.namecell{ display:flex; align-items:center; }
+.badge{ font-size:11px; font-weight:700; padding:3px 9px; border-radius:100px; display:inline-block; }
+.badge.green{ background:var(--green-soft); color:#1F4A38; }
+.badge.gold{ background:var(--gold-soft); color:#8A6416; }
+.badge.brick{ background:var(--brick-soft); color:var(--brick); }
+.badge.grey{ background:#EDEEF0; color:#5B6472; }
+.attn-btns{ display:flex; gap:5px; flex-wrap:wrap; }
+.attn-btn{ width:30px;height:26px; border-radius:6px; border:1px solid var(--paper-line); background:#fff; font-size:11.5px; font-weight:700; cursor:pointer; color:var(--ink-soft); }
+.attn-btn.P.on{ background:var(--green); color:#fff; border-color:var(--green); }
+.attn-btn.A.on{ background:var(--brick); color:#fff; border-color:var(--brick); }
+.attn-btn.L.on{ background:var(--gold); color:var(--maroon-deep); border-color:var(--gold); }
+.attn-btn:disabled{ opacity:.4; cursor:not-allowed; }
+
+.progress{ height:7px; border-radius:5px; background:var(--paper-line); overflow:hidden; }
+.progress i{ display:block; height:100%; background:var(--green); }
+
+.pillrow{ display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px; align-items:center; }
+
+.empty-state{ text-align:center; padding:36px 20px; color:var(--ink-soft); }
+.empty-state svg{ width:40px; height:40px; margin-bottom:10px; opacity:.5; }
+.empty-state p{ font-size:13.5px; margin:0 0 14px; }
+
+@media (max-width:1080px){
+  .grid.kpis{ grid-template-columns:repeat(2,1fr); }
+  .grid.two{ grid-template-columns:1fr; }
+}
+@media (max-width:760px){
+  .sidebar{ display:none; }
+  .grid.kpis{ grid-template-columns:1fr; }
+  .content{ padding:20px 16px 50px; }
+  .topbar{ padding:14px 16px; }
+}
+
+.report-doc .rhead{ display:flex; justify-content:space-between; align-items:flex-start; border-bottom:2px solid var(--ink); padding-bottom:14px; margin-bottom:18px; }
+.report-doc .rhead h2{ margin:0 0 4px; font-size:22px; }
+.report-doc .rhead p{ margin:0; color:var(--ink-soft); font-size:12.5px; }
+.report-doc .rmeta{ text-align:right; font-size:12px; color:var(--ink-soft); }
+.report-doc h3{ font-size:14px; margin:22px 0 10px; padding-bottom:6px; border-bottom:1px solid var(--paper-line); }
+.report-doc table{ width:100%; border-collapse:collapse; font-size:12.8px; margin-bottom:6px; }
+.report-doc th{ text-align:left; padding:6px 8px; border-bottom:2px solid var(--ink); font-size:11px; text-transform:uppercase; color:var(--ink-soft); position:static; }
+.report-doc td{ padding:6px 8px; border-bottom:1px solid var(--paper-line); }
+.report-doc .kpirow{ display:flex; gap:16px; flex-wrap:wrap; margin-bottom:6px; }
+.report-doc .kpibox{ flex:1; min-width:150px; border:1px solid var(--paper-line); border-radius:8px; padding:10px 14px; }
+.report-doc .kpibox .l{ font-size:11px; color:var(--ink-soft); text-transform:uppercase; letter-spacing:.03em; }
+.report-doc .kpibox .v{ font-family:'Fraunces',serif; font-size:20px; font-weight:600; margin-top:2px; }
+
+@media print{
+  .sidebar, .topbar, .toolbar, .pillrow, .btn, .loading-overlay{ display:none !important; }
+  .content{ padding:0 !important; }
+  .section{ display:none !important; }
+  .section.active{ display:block !important; }
+  .card{ box-shadow:none !important; border:none !important; }
+  body{ background:#fff !important; }
+}
+
+.loading-overlay{ position:fixed; inset:0; background:var(--paper); z-index:999; display:flex; align-items:center; justify-content:center; flex-direction:column; gap:12px; }
+.loading-overlay.hidden{ display:none; }
+.spinner{ width:34px;height:34px; border-radius:50%; border:3px solid var(--paper-line); border-top-color:var(--gold); animation:spin .8s linear infinite; }
+@keyframes spin{ to{ transform:rotate(360deg); } }
+.loading-overlay p{ color:var(--ink-soft); font-size:13px; }
+
+.login-box{ background:var(--card); border:1px solid var(--paper-line); border-radius:14px; box-shadow:var(--shadow); padding:30px 32px; width:100%; max-width:370px; }
+.login-box h2{ font-size:19px; margin:0 0 4px;}
+.login-box .sub{ font-size:12.5px; color:var(--ink-soft); margin:0 0 18px; }
+.loginlabel{ display:block; font-size:12px; font-weight:600; color:var(--ink-soft); margin:12px 0 5px; }
+.login-box input, .login-box select{ width:100%; }
+.login-error{ color:var(--brick); font-size:12.5px; margin:8px 0 0; display:none; }
+.login-hint{ text-align:center; font-size:11.5px; margin:14px 0 0; color:var(--ink-soft); background:var(--paper); border-radius:6px; padding:8px 10px; line-height:1.5; }
+.rolebadge{ font-size:11px; font-weight:700; padding:3px 9px; border-radius:100px; background:#F0E3EE; color:var(--maroon); }
+
+.import-row{ display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+.checkline{ display:flex; align-items:center; gap:8px; font-size:12.5px; color:var(--ink-soft); user-select:none; }
+.checkline input{ width:15px; height:15px; accent-color:var(--maroon); flex-shrink:0; }
+
+.modal-overlay{ position:fixed; inset:0; background:rgba(62,10,19,.45); z-index:1000; display:flex; align-items:center; justify-content:center; padding:20px; }
+.modal-overlay.hidden{ display:none; }
+.modal-box{ background:var(--card); border-radius:14px; box-shadow:var(--shadow); padding:28px 30px; width:100%; max-width:520px; max-height:90vh; overflow-y:auto; }
+.modal-box h2{ font-size:19px; margin:0 0 6px; }
+.modal-box .sub{ font-size:12.5px; color:var(--ink-soft); line-height:1.5; }
+.modal-grid{ display:flex; gap:20px; margin-top:10px; }
+.photo-upload-col{ width:110px; flex-shrink:0; display:flex; flex-direction:column; gap:8px; }
+.photo-preview{ width:110px; height:110px; border-radius:12px; background:var(--gold-soft); color:#8A6416; display:flex; align-items:center; justify-content:center; font-family:'Fraunces',serif; font-size:30px; font-weight:700; overflow:hidden; border:1px solid var(--paper-line); }
+.photo-preview img{ width:100%; height:100%; object-fit:cover; }
+.field-col{ flex:1; min-width:0; }
+.field-col input, .field-col select{ width:100%; margin-bottom:2px; }
+.modal-2col{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+.modal-actions{ display:flex; justify-content:flex-end; gap:10px; margin-top:20px; }
+#pasteTextarea{ width:100%; font-family:'IBM Plex Mono',monospace; font-size:12px; padding:10px; border-radius:8px; border:1px solid var(--paper-line); resize:vertical; }
+
+.avatarimg{ width:32px; height:32px; border-radius:50%; object-fit:cover; flex-shrink:0; }
+
+.cellinput{ width:100%; border:1px solid transparent; background:transparent; font-family:'Public Sans',sans-serif; font-size:13px; color:var(--ink); padding:6px 7px; border-radius:5px; }
+.cellinput:hover{ border-color:var(--paper-line); }
+.cellinput:focus{ border-color:var(--maroon); background:#fff; outline:none; }
+select.cellinput{ cursor:pointer; }
+.photo-cell-btn{ border:none; background:none; padding:0; cursor:pointer; display:block; }
+.photo-cell-btn .avatar, .photo-cell-btn .avatarimg{ width:34px; height:34px; }
+.sheet-hint{ font-size:12px; color:var(--ink-soft); margin:0 0 14px; display:flex; align-items:center; gap:6px; }
+.sheet-hint svg{ width:15px; height:15px; flex-shrink:0; }
+
+/* Plain, classic-spreadsheet look for Attendance & Staff Database — thin grid lines
+   on every cell, no shadows or colour fills, closer to a raw Excel sheet. */
+table.plain-grid{ border-collapse:collapse; }
+table.plain-grid th, table.plain-grid td{ border:1px solid #C9C2B4; background:#fff; }
+table.plain-grid th{ background:#F3EEE1; color:var(--ink); text-transform:none; font-size:12.5px; letter-spacing:0; position:sticky; top:0; }
+table.plain-grid .cellinput{ border-radius:0; padding:6px 8px; }
+table.plain-grid .cellinput:hover{ border-color:#999; }
+table.plain-grid .cellinput:focus{ border-color:var(--maroon); }
+</style>
+</head>
+<body>
+
+<div class="loading-overlay" id="loadingOverlay">
+  <div class="spinner"></div>
+  <p id="loadingText">Connecting to Personal Service Department system…</p>
+</div>
+
+<div class="loading-overlay hidden" id="loginOverlay">
+  <div class="login-box">
+    <h2>Personal Service Department</h2>
+    <p class="sub">Living Faith Church Worldwide — Staff Attendance System</p>
+    <label class="loginlabel">Full Name</label>
+    <input type="text" id="loginName" list="userNames" placeholder="Start typing your name…">
+    <datalist id="userNames"></datalist>
+    <label class="loginlabel">PIN</label>
+    <input type="password" id="loginPin" placeholder="4-digit PIN">
+    <button class="btn primary" id="signInBtn" style="width:100%; justify-content:center; margin-top:14px;">Sign In</button>
+    <p class="login-error" id="loginError"></p>
+    <p class="login-hint">First time here? Sign in as <b>H-PS</b> with PIN <b>1234</b>, then change it and add PS Admin accounts from Manage Access.</p>
+  </div>
+</div>
+
+<div class="app">
+
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="mark">PS</div>
+      <div class="name">Living Faith Church<br>Worldwide</div>
+      <div class="tag">Personal Service Department</div>
+    </div>
+    <ul class="navlist" id="navlist">
+      <li><button class="navtab active" data-target="dashboard">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+        Dashboard
+      </button></li>
+      <li><button class="navtab" data-target="attendance">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3.5" y="4.5" width="17" height="16" rx="2"/><path d="M8 3v3M16 3v3M4 9.5h16"/><path d="m8.5 14 2 2 4-4"/></svg>
+        Attendance
+      </button></li>
+      <li><button class="navtab" data-target="reports">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 9V4h9l3 3v14H6v-3"/><rect x="3" y="9" width="13" height="8" rx="1.2"/><path d="M6 13h7"/></svg>
+        Reports
+      </button></li>
+      <li><button class="navtab" data-target="database">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><ellipse cx="12" cy="5.5" rx="8" ry="2.7"/><path d="M4 5.5V12c0 1.5 3.6 2.7 8 2.7s8-1.2 8-2.7V5.5"/><path d="M4 12v6.5c0 1.5 3.6 2.7 8 2.7s8-1.2 8-2.7V12"/></svg>
+        Staff Database
+      </button></li>
+      <li><button class="navtab" data-target="access">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="3.4"/><path d="M4.5 20c0-4.1 3.4-6.8 7.5-6.8s7.5 2.7 7.5 6.8"/></svg>
+        Manage Access
+      </button></li>
+    </ul>
+    <div class="sidebar-foot">
+      Personal Service Department<br>Signed in as <b id="sessionName">—</b> · <span id="sessionRole">—</span>
+      <button class="btn ghost sm" id="logoutBtn" style="margin-top:10px; width:100%; justify-content:center; background:rgba(255,255,255,.06); border-color:rgba(255,255,255,.18); color:#F3E9DF;">Sign out</button>
+      <div class="sync-pill"><span class="sync-dot" id="syncDot"></span><span id="syncLabel">Live · synced</span></div>
+      <div class="sync-pill" style="margin-top:2px;"><span id="lastUpdated">Last updated —</span></div>
+    </div>
+  </aside>
+
+  <div class="main">
+    <div class="topbar">
+      <h1 id="pagetitle">Dashboard</h1>
+      <div class="term-ribbon"><span class="pip"></span><span id="todayLabel">—</span></div>
+    </div>
+
+    <div class="content">
+
+      <!-- ================= DASHBOARD ================= -->
+      <section class="section active" id="sec-dashboard">
+        <div class="section-head">
+          <h2>Personal Service Department — Overview</h2>
+          <p>Live staff attendance across all 18 units of the Personal Service Department.</p>
+        </div>
+
+        <div class="grid kpis">
+          <div class="card kpi c1">
+            <div class="top"><span class="label">Total Staff</span>
+              <span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><circle cx="17.5" cy="9" r="2.4"/><path d="M15.5 14.3c2.7.3 4.5 2.2 4.5 5.2"/></svg></span>
+            </div>
+            <div class="value" id="kpiTotalStaff">—</div>
+            <div class="delta up">Across 18 departments</div>
+          </div>
+          <div class="card kpi c2">
+            <div class="top"><span class="label" id="attKpiLabel">Attendance Rate — Daily</span>
+              <span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3.5" y="4.5" width="17" height="16" rx="2"/><path d="m8.5 14 2 2 4-4"/></svg></span>
+            </div>
+            <div class="value" id="kpiAttRate">—</div>
+            <div class="delta up" id="kpiAttNote">No marks recorded yet today</div>
+          </div>
+          <div class="card kpi c3">
+            <div class="top"><span class="label">Absent Today</span>
+              <span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M15 9l-6 6M9 9l6 6"/></svg></span>
+            </div>
+            <div class="value" id="kpiAbsent">—</div>
+            <div class="delta down">Staff marked absent</div>
+          </div>
+          <div class="card kpi c4">
+            <div class="top"><span class="label">Departments</span>
+              <span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 21V9l8-5 8 5v12"/><path d="M9 21v-6h6v6"/></svg></span>
+            </div>
+            <div class="value">18</div>
+            <div class="delta up">Units tracked</div>
+          </div>
+        </div>
+
+        <div class="pillrow" id="dashPeriodSwitch">
+          <button class="chip active" data-period="Daily">Daily</button>
+          <button class="chip" data-period="Weekly">Weekly</button>
+          <button class="chip" data-period="Monthly">Monthly</button>
+          <button class="chip" data-period="Yearly">Yearly</button>
+        </div>
+
+        <div class="card">
+          <h3>Staff by Department</h3>
+          <div class="barsviz" id="deptBars"></div>
+        </div>
+      </section>
+
+      <!-- ================= ATTENDANCE ================= -->
+      <section class="section" id="sec-attendance">
+        <div class="section-head">
+          <h2>Staff Attendance Sheet</h2>
+          <p>Mark attendance per department and date. Every tap saves automatically for the whole Personal Service Department.</p>
+        </div>
+
+        <div class="toolbar">
+          <select id="deptSelect"></select>
+          <input type="date" id="attDate">
+          <span style="flex:1"></span>
+          <div class="import-row">
+            <button class="btn ghost sm" id="importExcelBtn">📄 Upload Excel/CSV</button>
+            <input type="file" id="excelFileInput" accept=".xlsx,.xls,.xlsm,.xlsb,.ods,.csv,.txt" style="display:none;">
+            <button class="btn ghost sm" id="pasteExcelBtn">📋 Paste from Excel</button>
+            <button class="btn gold sm" id="addStaffBtn">+ Add Staff</button>
+          </div>
+        </div>
+
+        <div class="grid two">
+          <div class="card">
+            <h3 id="attTitle">—</h3>
+            <div class="tablewrap">
+              <table class="plain-grid">
+                <thead><tr><th>Photo</th><th>Staff Full Name</th><th>Staff ID</th><th>Mark</th><th>Status</th><th>Action</th></tr></thead>
+                <tbody id="attTableBody"></tbody>
+              </table>
+            </div>
+            <div class="empty-state" id="attEmptyState" style="display:none;">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/></svg>
+              <p>No staff added to this department yet.<br>Import an Excel/CSV sheet or add staff manually to get started.</p>
+            </div>
+          </div>
+          <div class="card">
+            <h3>Today's Summary</h3>
+            <ul class="rowlist" id="attSummary"></ul>
+            <div style="margin-top:14px;">
+              <div style="display:flex; justify-content:space-between; font-size:12.5px; margin-bottom:6px;"><span>Attendance rate</span><b id="attRateLabel">—</b></div>
+              <div class="progress"><i id="attRateBar" style="width:0%"></i></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= REPORTS ================= -->
+      <section class="section" id="sec-reports">
+        <div class="section-head">
+          <h2>Attendance Reports</h2>
+          <p>Ready-to-print Daily, Weekly, Monthly, or Yearly attendance summaries across every department.</p>
+        </div>
+        <div class="toolbar">
+          <button class="chip active" data-report="Daily">Daily</button>
+          <button class="chip" data-report="Weekly">Weekly</button>
+          <button class="chip" data-report="Monthly">Monthly</button>
+          <button class="chip" data-report="Yearly">Yearly</button>
+          <span style="flex:1"></span>
+          <button class="btn gold sm" id="printReportBtn">🖨 Print / Save as PDF</button>
+        </div>
+        <div class="card">
+          <div class="report-doc" id="reportPrintArea"></div>
+        </div>
+      </section>
+
+      <!-- ================= STAFF DATABASE ================= -->
+      <section class="section" id="sec-database">
+        <div class="section-head">
+          <h2>Staff Database</h2>
+          <p>Every staff member across every department, in one live spreadsheet. Click any cell to edit it directly — changes save automatically, just like Excel.</p>
+        </div>
+        <div class="toolbar">
+          <input type="search" id="dbSearch" placeholder="Search by name or Staff ID…">
+          <select id="dbDeptFilter"><option value="all">All Departments</option></select>
+          <span style="flex:1"></span>
+          <button class="btn ghost sm" id="dbImportExcelBtn">📄 Upload Excel/CSV</button>
+          <input type="file" id="dbExcelFileInput" accept=".xlsx,.xls,.xlsm,.xlsb,.ods,.csv,.txt" style="display:none;">
+          <button class="btn ghost sm" id="dbPasteExcelBtn">📋 Paste from Excel</button>
+          <button class="btn gold sm" id="dbAddBtn">+ Add Row</button>
+        </div>
+        <p class="sheet-hint">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg>
+          Click any Name, Staff ID, Department, Gender, Mobile, or Email cell below to edit it in place. Click a photo to upload or change it.
+        </p>
+        <input type="file" id="dbPhotoInput" accept="image/*" style="display:none;">
+        <div class="card">
+          <div class="tablewrap">
+            <table class="plain-grid">
+              <thead><tr><th>Photo</th><th>Staff Full Name</th><th>Staff ID</th><th>Department</th><th>Gender</th><th>Mobile Number</th><th>Email Address</th><th>Action</th></tr></thead>
+              <tbody id="dbTableBody"></tbody>
+            </table>
+          </div>
+          <p id="dbEmptyNote" style="font-size:13px; color:var(--ink-soft); margin:10px 0 0; display:none;">No staff records yet — import a sheet or add a row to begin.</p>
+        </div>
+      </section>
+
+      <!-- ================= MANAGE ACCESS ================= -->
+      <section class="section" id="sec-access">
+        <div class="section-head">
+          <h2>Manage Access</h2>
+          <p>H-PS and PS Admin accounts both have full access to this system. Add or revoke accounts here.</p>
+        </div>
+        <div class="toolbar">
+          <button class="btn gold sm" id="grantAccessBtn">+ Add H-PS / PS Admin Account</button>
+        </div>
+        <div class="card">
+          <div class="tablewrap">
+            <table>
+              <thead><tr><th>Name</th><th>Role</th><th>Status</th><th>Actions</th></tr></thead>
+              <tbody id="accountsTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <footer style="text-align:center; font-size:11.5px; color:var(--ink-soft); padding:18px 0 0;">Personal Service Department — Living Faith Church Worldwide · Live shared staff attendance data</footer>
+    </div>
+  </div>
+</div>
+
+<!-- ================= STAFF DETAILS MODAL ================= -->
+<div class="modal-overlay hidden" id="staffModalOverlay">
+  <div class="modal-box">
+    <h2 id="staffModalTitle">Add Staff</h2>
+    <div class="modal-grid">
+      <div class="photo-upload-col">
+        <div class="photo-preview" id="staffPhotoPreview"><span id="staffPhotoInitials">?</span></div>
+        <input type="file" id="staffPhotoInput" accept="image/*" style="display:none;">
+        <button class="btn ghost sm" id="staffPhotoBtn" style="width:100%; justify-content:center;">Upload Photo</button>
+        <button class="btn ghost sm" id="staffPhotoRemoveBtn" style="width:100%; justify-content:center; margin-top:6px; display:none;">Remove Photo</button>
+      </div>
+      <div class="field-col">
+        <label class="loginlabel">Staff ID</label>
+        <input type="text" id="staffFieldId" placeholder="e.g. NG/06/06/1750">
+        <label class="loginlabel">Full Name</label>
+        <input type="text" id="staffFieldName" placeholder="Full name">
+        <div class="modal-2col">
+          <div>
+            <label class="loginlabel">Department</label>
+            <select id="staffFieldDept"></select>
+          </div>
+          <div>
+            <label class="loginlabel">Gender</label>
+            <select id="staffFieldGender">
+              <option value="">Select…</option>
+              <option value="Male">Male</option>
+              <option value="Female">Female</option>
+            </select>
+          </div>
+        </div>
+        <div class="modal-2col">
+          <div>
+            <label class="loginlabel">Mobile Number</label>
+            <input type="text" id="staffFieldMobile" placeholder="080…">
+          </div>
+          <div>
+            <label class="loginlabel">Email Address</label>
+            <input type="text" id="staffFieldEmail" placeholder="name@example.com">
+          </div>
+        </div>
+      </div>
+    </div>
+    <p class="login-error" id="staffModalError"></p>
+    <div class="modal-actions">
+      <button class="btn ghost" id="staffModalCancel">Cancel</button>
+      <button class="btn primary" id="staffModalSave">Save Staff</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= PASTE FROM EXCEL MODAL ================= -->
+<div class="modal-overlay hidden" id="pasteModalOverlay">
+  <div class="modal-box" style="max-width:600px;">
+    <h2>Paste Staff Data from Excel</h2>
+    <p class="sub" style="margin:0 0 12px;">Copy any range of cells straight from Excel and paste it below — with or without a header row. If there's a header row with words like Staff ID, Full Name, Department, Gender, Mobile, or Email, columns are matched automatically. If not, plain columns are read in the order: <b>Staff ID, Full Name, Department, Gender, Mobile Number, Email</b>. Any column you leave out is simply left blank.</p>
+    <label class="loginlabel">Fallback Department</label>
+    <select id="pasteFallbackDept"></select>
+    <label class="loginlabel">Column Separator</label>
+    <select id="pasteDelimiter">
+      <option value="auto">Auto-detect (recommended)</option>
+      <option value="tab">Tab (normal Excel copy-paste)</option>
+      <option value="comma">Comma ( , )</option>
+      <option value="semicolon">Semicolon ( ; )</option>
+      <option value="pipe">Pipe ( | )</option>
+      <option value="spaces">Multiple spaces (copied from Word/PDF table)</option>
+    </select>
+    <label class="loginlabel">Pasted Data</label>
+    <textarea id="pasteTextarea" placeholder="Staff ID&#9;Full Name&#9;Department&#9;Gender&#9;Mobile Number&#9;Email
+NG/06/06/1750&#9;John Doe&#9;Audit&#9;Male&#9;08012345678&#9;john@example.com" rows="10"></textarea>
+    <p class="login-error" id="pasteModalError"></p>
+    <div class="modal-actions">
+      <button class="btn ghost" id="pasteModalCancel">Cancel</button>
+      <button class="btn primary" id="pasteModalImport">Parse &amp; Import</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= COLUMN MAPPING MODAL ================= -->
+<div class="modal-overlay hidden" id="mapColumnsModalOverlay">
+  <div class="modal-box" style="max-width:760px;">
+    <h2>Confirm Column Mapping</h2>
+    <p class="sub" style="margin:0 0 12px;">Found <b id="mapColumnsCount">0</b> row(s). Tell us which column is which — this only has to be done once per import, and nothing is added until you confirm.</p>
+    <div id="mapColumnsTableWrap"></div>
+    <label class="checkline" style="margin-top:14px; cursor:pointer;">
+      <input type="checkbox" id="mapColumnsAutoId">
+      No Staff ID column in your data? Check this to auto-generate one for each person.
+    </label>
+    <p class="login-error" id="mapColumnsError"></p>
+    <div class="modal-actions">
+      <button class="btn ghost" id="mapColumnsCancel">Cancel</button>
+      <button class="btn primary" id="mapColumnsConfirm">Confirm &amp; Import</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   DATA
+   ============================================================ */
+const departments = [
+  "LFC Staffs"
+];
+// Former departments, kept only so any previously-saved data can be migrated in automatically:
+const FORMER_DEPARTMENTS = [
+  "MDS","Presidency","RPO","GYO","DOMI","CA","Audit","Legal","Financial Service",
+  "Procurement","Central Store","Base Store","DBS","DPH","Children Church",
+  "Canaan Oil","Power Plant Personnel Service","Mandate"
+];
+
+// Every department starts empty — real staff come in via Excel/CSV import or manual "Add Staff".
+let staffByDept = {};
+departments.forEach(d => staffByDept[d] = []);
+
+let attendance = {}; // key: "Department__YYYY-MM-DD" -> { staffId: 'P'|'L'|'A' }
+
+const STORE = {
+  accounts: 'psd-accounts',
+  staff: 'psd-staff-by-dept',
+  attendance: 'psd-attendance'
+};
+
+/* ============================================================
+   STORAGE HELPERS
+   ============================================================ */
+function setSyncing(on){
+  const dot = document.getElementById('syncDot');
+  const label = document.getElementById('syncLabel');
+  if(on){ dot.classList.add('busy'); label.textContent = 'Saving…'; }
+  else { dot.classList.remove('busy'); label.textContent = 'Live · synced'; }
+}
+async function storageGet(key, fallback, shared=true){
+  try{
+    const res = await window.storage.get(key, shared);
+    if(res && res.value !== undefined) return JSON.parse(res.value);
+    return fallback;
+  }catch(err){ return fallback; }
+}
+async function storageSet(key, value, shared=true){
+  setSyncing(true);
+  try{ await window.storage.set(key, JSON.stringify(value), shared); }
+  catch(err){ console.error('Storage save failed for', key, err); }
+  setSyncing(false);
+}
+function stampLastUpdated(){
+  const now = new Date();
+  document.getElementById('lastUpdated').textContent =
+    'Last updated ' + now.toLocaleTimeString('en-NG', {hour:'2-digit', minute:'2-digit', second:'2-digit'});
+}
+function initials(t){ return t.split(' ').map(w=>w[0]).slice(0,2).join(''); }
+function todayStr(){ return new Date().toISOString().slice(0,10); }
+function toISO(d){ return d.toISOString().slice(0,10); }
+function parseFlexDate(str){
+  if(!str) return null;
+  if(/^\d{4}-\d{2}-\d{2}$/.test(str)) return new Date(str+'T00:00:00');
+  const d = new Date(str);
+  return isNaN(d.getTime()) ? null : d;
+}
+function getPeriodRange(period){
+  const end = new Date(); end.setHours(23,59,59,999);
+  const start = new Date();
+  if(period==='Daily'){ start.setHours(0,0,0,0); }
+  else if(period==='Weekly'){ start.setDate(start.getDate()-6); start.setHours(0,0,0,0); }
+  else if(period==='Monthly'){ start.setDate(1); start.setHours(0,0,0,0); }
+  else if(period==='Yearly'){ start.setMonth(0,1); start.setHours(0,0,0,0); }
+  return { start, end };
+}
+
+/* ============================================================
+   ACCESS CONTROL — H-PS and PS Admin, both full access
+   NOTE: like any client-side app, this organizes who does what;
+   it is not a security boundary against a determined actor.
+   ============================================================ */
+const ROLE_LABELS = { 'H-PS': 'Head of Personal Service', 'PS Admin': 'PS Admin' };
+let accounts = [];
+let currentUser = null;
+
+async function bootAccounts(){
+  accounts = await storageGet(STORE.accounts, null);
+  if(!accounts){
+    accounts = [{ id:'HPS-000', name:'H-PS', role:'H-PS', pin:'1234', active:true }];
+    await storageSet(STORE.accounts, accounts);
+  }
+}
+function populateLoginNames(){
+  document.getElementById('userNames').innerHTML =
+    accounts.filter(a=>a.active).map(a=>`<option value="${a.name}">`).join('');
+}
+function findAccountByName(name){
+  return accounts.find(a=> a.name.trim().toLowerCase() === name.trim().toLowerCase());
+}
+document.getElementById('signInBtn').addEventListener('click', ()=>{
+  const name = document.getElementById('loginName').value.trim();
+  const pin = document.getElementById('loginPin').value.trim();
+  const errEl = document.getElementById('loginError');
+  const acct = findAccountByName(name);
+  if(!acct || !acct.active){
+    errEl.textContent = 'No active account found under that name. Ask H-PS to grant you access.';
+    errEl.style.display = 'block'; return;
+  }
+  if(acct.pin !== pin){ errEl.textContent = 'Incorrect PIN.'; errEl.style.display = 'block'; return; }
+  errEl.style.display = 'none';
+  currentUser = acct;
+  document.getElementById('loginOverlay').classList.add('hidden');
+  startApp();
+});
+document.getElementById('logoutBtn').addEventListener('click', ()=>{
+  currentUser = null;
+  document.getElementById('loginPin').value = '';
+  document.getElementById('loginError').style.display = 'none';
+  document.getElementById('loginOverlay').classList.remove('hidden');
+});
+function renderAccounts(){
+  const body = document.getElementById('accountsTableBody');
+  body.innerHTML = '';
+  accounts.forEach(a=>{
+    const isSelf = currentUser && a.id === currentUser.id;
+    const statusBadge = a.active ? '<span class="badge green">Active</span>' : '<span class="badge brick">Revoked</span>';
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td><div class="namecell"><span class="avatar">${initials(a.name)}</span>${a.name}</div></td>
+      <td><span class="rolebadge">${ROLE_LABELS[a.role]||a.role}</span></td>
+      <td>${statusBadge}</td>
+      <td><div class="attn-btns">
+        ${isSelf ? '<span style="font-size:11.5px; color:var(--ink-soft);">Current session</span>' : `
+          <button class="btn ghost sm" data-toggle="${a.id}">${a.active?'Revoke':'Reactivate'}</button>
+          <button class="btn ghost sm" data-pin="${a.id}">Change PIN</button>
+          <button class="btn ghost sm" data-remove="${a.id}">Remove</button>
+        `}
+      </div></td>`;
+    body.appendChild(tr);
+  });
+}
+document.getElementById('grantAccessBtn').addEventListener('click', async ()=>{
+  const name = prompt('Full name of the new account holder?');
+  if(!name) return;
+  const roleInput = prompt('Role — type one of: H-PS, PS Admin', 'PS Admin');
+  const role = ['H-PS','PS Admin'].find(r=>r.toLowerCase()===(roleInput||'').trim().toLowerCase());
+  if(!role){ alert('Please type exactly one of: H-PS, PS Admin'); return; }
+  const pin = prompt('Set a 4-digit PIN for this person:', '1234');
+  if(!pin) return;
+  accounts.push({ id:'PSD-'+Date.now(), name: name.trim(), role, pin, active:true });
+  await storageSet(STORE.accounts, accounts);
+  renderAccounts(); populateLoginNames();
+});
+document.getElementById('accountsTableBody').addEventListener('click', async e=>{
+  const toggleId = e.target.dataset.toggle;
+  const pinId = e.target.dataset.pin;
+  const removeId = e.target.dataset.remove;
+  if(toggleId){
+    const acct = accounts.find(a=>a.id===toggleId);
+    acct.active = !acct.active;
+    await storageSet(STORE.accounts, accounts);
+    renderAccounts(); populateLoginNames();
+  } else if(pinId){
+    const acct = accounts.find(a=>a.id===pinId);
+    const pin = prompt(`New PIN for ${acct.name}:`, acct.pin);
+    if(!pin) return;
+    acct.pin = pin;
+    await storageSet(STORE.accounts, accounts);
+    renderAccounts();
+  } else if(removeId){
+    const acct = accounts.find(a=>a.id===removeId);
+    if(!confirm(`Remove ${acct.name}'s access permanently?`)) return;
+    accounts = accounts.filter(a=>a.id!==removeId);
+    await storageSet(STORE.accounts, accounts);
+    renderAccounts(); populateLoginNames();
+  }
+});
+
+/* ============================================================
+   NAVIGATION
+   ============================================================ */
+const titles = { dashboard:"Dashboard", attendance:"Staff Attendance Sheet", reports:"Attendance Reports", database:"Staff Database", access:"Manage Access" };
+document.getElementById('navlist').addEventListener('click', e=>{
+  const btn = e.target.closest('.navtab'); if(!btn) return;
+  document.querySelectorAll('.navtab').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.getElementById('sec-'+btn.dataset.target).classList.add('active');
+  document.getElementById('pagetitle').textContent = titles[btn.dataset.target];
+  if(btn.dataset.target === 'reports') renderReport(currentReportPeriod);
+});
+
+/* ============================================================
+   DASHBOARD
+   ============================================================ */
+let currentDashPeriod = 'Daily';
+function renderDashboard(){
+  const totalStaff = departments.reduce((s,d)=>s + (staffByDept[d]||[]).length, 0);
+  document.getElementById('kpiTotalStaff').textContent = totalStaff;
+  document.getElementById('attKpiLabel').textContent = 'Attendance Rate — ' + currentDashPeriod;
+
+  const range = getPeriodRange(currentDashPeriod);
+  let present=0, total=0, absent=0;
+  Object.keys(attendance).forEach(key=>{
+    const [dept, dateStr] = key.split('__');
+    const d = parseFlexDate(dateStr);
+    if(!d || d < range.start || d > range.end) return;
+    const vals = Object.values(attendance[key]);
+    present += vals.filter(v=>v==='P'||v==='L').length;
+    absent += vals.filter(v=>v==='A').length;
+    total += vals.length;
+  });
+  if(total>0){
+    document.getElementById('kpiAttRate').textContent = Math.round((present/total)*100) + '%';
+    document.getElementById('kpiAttNote').textContent = total + ' marks recorded';
+  } else {
+    document.getElementById('kpiAttRate').textContent = '—';
+    document.getElementById('kpiAttNote').textContent = 'No marks recorded yet';
+  }
+  document.getElementById('kpiAbsent').textContent = absent;
+
+  const bars = document.getElementById('deptBars');
+  bars.innerHTML = '';
+  const maxCount = Math.max(...departments.map(d=>(staffByDept[d]||[]).length), 1);
+  departments.forEach(d=>{
+    const n = (staffByDept[d]||[]).length;
+    const div = document.createElement('div');
+    div.className = 'barcol';
+    div.innerHTML = `<span class="n">${n}</span><div class="bar" style="height:${Math.max(Math.round((n/maxCount)*100),3)}%"></div><span class="lbl">${d}</span>`;
+    bars.appendChild(div);
+  });
+
+  document.getElementById('todayLabel').textContent = new Date().toLocaleDateString('en-GB', {weekday:'long', day:'2-digit', month:'long', year:'numeric'});
+}
+document.getElementById('dashPeriodSwitch').addEventListener('click', e=>{
+  const chip = e.target.closest('.chip'); if(!chip) return;
+  document.querySelectorAll('#dashPeriodSwitch .chip').forEach(c=>c.classList.remove('active'));
+  chip.classList.add('active');
+  currentDashPeriod = chip.dataset.period;
+  renderDashboard();
+});
+
+/* ============================================================
+   ATTENDANCE
+   ============================================================ */
+function populateDeptSelect(){
+  const sel = document.getElementById('deptSelect');
+  const keep = sel.value;
+  sel.innerHTML = departments.map(d=>`<option value="${d}">${d}</option>`).join('');
+  if([...sel.options].some(o=>o.value===keep)) sel.value = keep;
+  ['staffFieldDept','pasteFallbackDept'].forEach(id=>{
+    const s = document.getElementById(id);
+    const k = s.value;
+    s.innerHTML = departments.map(d=>`<option value="${d}">${d}</option>`).join('');
+    if([...s.options].some(o=>o.value===k)) s.value = k;
+  });
+}
+function currentAttKey(){
+  const dept = document.getElementById('deptSelect').value;
+  const date = document.getElementById('attDate').value;
+  return dept + '__' + date;
+}
+function getAttState(){
+  const key = currentAttKey();
+  const dept = document.getElementById('deptSelect').value;
+  const roster = staffByDept[dept] || [];
+  if(!attendance[key]){
+    const fresh = {};
+    roster.forEach(r=> fresh[r.id]='P');
+    attendance[key] = fresh;
+  } else {
+    roster.forEach(r=>{ if(attendance[key][r.id] === undefined) attendance[key][r.id] = 'P'; });
+  }
+  return attendance[key];
+}
+function renderAvatar(person, size){
+  const cls = size==='sm' ? 'avatarimg' : 'avatarimg';
+  if(person.picture) return `<img class="${cls}" src="${person.picture}" alt="">`;
+  return `<span class="avatar" style="width:32px;height:32px;">${initials(person.name)}</span>`;
+}
+function renderAttendance(){
+  const dept = document.getElementById('deptSelect').value;
+  const roster = staffByDept[dept] || [];
+  const state = getAttState();
+  document.getElementById('attTitle').textContent = dept + ' — ' + document.getElementById('attDate').value;
+  const body = document.getElementById('attTableBody');
+  body.innerHTML = '';
+  document.getElementById('attEmptyState').style.display = roster.length ? 'none' : 'block';
+  roster.forEach(r=>{
+    const st = state[r.id] || 'P';
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${renderAvatar(r)}</td>
+      <td>${r.name}</td>
+      <td style="font-family:'IBM Plex Mono',monospace; font-size:12px;">${r.id}</td>
+      <td><div class="attn-btns">
+        <button class="attn-btn P ${st==='P'?'on':''}" data-id="${r.id}" data-v="P">P</button>
+        <button class="attn-btn L ${st==='L'?'on':''}" data-id="${r.id}" data-v="L">L</button>
+        <button class="attn-btn A ${st==='A'?'on':''}" data-id="${r.id}" data-v="A">A</button>
+      </div></td>
+      <td>${st==='P'?'<span class="badge green">Present</span>':st==='L'?'<span class="badge gold">Late</span>':'<span class="badge brick">Absent</span>'}</td>
+      <td><div class="attn-btns">
+        <button class="btn ghost sm" data-editperson="${r.id}">Edit</button>
+        <button class="btn ghost sm" data-removeperson="${r.id}">Remove</button>
+      </div></td>`;
+    body.appendChild(tr);
+  });
+  updateAttSummary(state, roster.length);
+}
+function updateAttSummary(state, total){
+  const vals = Object.values(state);
+  const present = vals.filter(v=>v==='P').length;
+  const late = vals.filter(v=>v==='L').length;
+  const absent = vals.filter(v=>v==='A').length;
+  const rate = total ? Math.round(((present+late)/total)*100) : 0;
+  document.getElementById('attSummary').innerHTML = `
+    <li><span>Total staff</span><b>${total}</b></li>
+    <li><span>Present</span><span class="badge green">${present}</span></li>
+    <li><span>Late</span><span class="badge gold">${late}</span></li>
+    <li><span>Absent</span><span class="badge brick">${absent}</span></li>
+  `;
+  document.getElementById('attRateLabel').textContent = rate + '%';
+  document.getElementById('attRateBar').style.width = rate + '%';
+}
+document.getElementById('attTableBody').addEventListener('click', async e=>{
+  const markBtn = e.target.closest('.attn-btn');
+  const dept = document.getElementById('deptSelect').value;
+  if(markBtn){
+    const state = getAttState();
+    state[markBtn.dataset.id] = markBtn.dataset.v;
+    renderAttendance(); renderDashboard();
+    await storageSet(STORE.attendance, attendance);
+    return;
+  }
+  const editId = e.target.dataset.editperson;
+  const removeId = e.target.dataset.removeperson;
+  if(editId){
+    const person = (staffByDept[dept]||[]).find(p=>p.id===editId);
+    if(!person) return;
+    openStaffModal({ mode:'edit', dept, person });
+  } else if(removeId){
+    const roster = staffByDept[dept] || [];
+    const person = roster.find(p=>p.id===removeId);
+    if(!person) return;
+    if(!confirm(`Remove ${person.name} from ${dept}? Past attendance history stays as-is.`)) return;
+    staffByDept[dept] = roster.filter(p=>p.id!==removeId);
+    await storageSet(STORE.staff, staffByDept);
+    renderAttendance(); renderDashboard(); renderDatabase();
+  }
+});
+document.getElementById('addStaffBtn').addEventListener('click', ()=>{
+  openStaffModal({ mode:'add', dept: document.getElementById('deptSelect').value });
+});
+document.getElementById('deptSelect').addEventListener('change', renderAttendance);
+document.getElementById('attDate').addEventListener('change', ()=>{ renderAttendance(); renderDashboard(); });
+
+/* ============================================================
+   STAFF DETAILS MODAL — add/edit Staff ID, Photo, Full Name,
+   Department, Gender, Mobile Number, Email Address
+   ============================================================ */
+let staffModalState = { mode:'add', dept:null, originalId:null, picture:'' };
+
+function resizeImageToDataURL(file, maxSize){
+  return new Promise((resolve, reject)=>{
+    const reader = new FileReader();
+    reader.onload = ()=>{
+      const img = new Image();
+      img.onload = ()=>{
+        let { width, height } = img;
+        if(width > height){ if(width > maxSize){ height *= maxSize/width; width = maxSize; } }
+        else { if(height > maxSize){ width *= maxSize/height; height = maxSize; } }
+        const canvas = document.createElement('canvas');
+        canvas.width = width; canvas.height = height;
+        canvas.getContext('2d').drawImage(img, 0, 0, width, height);
+        resolve(canvas.toDataURL('image/jpeg', 0.75));
+      };
+      img.onerror = reject;
+      img.src = reader.result;
+    };
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
+function updateStaffPhotoPreview(){
+  const preview = document.getElementById('staffPhotoPreview');
+  const name = document.getElementById('staffFieldName').value.trim() || '?';
+  if(staffModalState.picture){
+    preview.innerHTML = `<img src="${staffModalState.picture}" alt="">`;
+    document.getElementById('staffPhotoRemoveBtn').style.display = '';
+  } else {
+    preview.innerHTML = `<span id="staffPhotoInitials">${initials(name) || '?'}</span>`;
+    document.getElementById('staffPhotoRemoveBtn').style.display = 'none';
+  }
+}
+document.getElementById('staffPhotoBtn').addEventListener('click', ()=> document.getElementById('staffPhotoInput').click());
+document.getElementById('staffPhotoInput').addEventListener('change', async e=>{
+  const file = e.target.files[0];
+  if(!file) return;
+  try{
+    staffModalState.picture = await resizeImageToDataURL(file, 200);
+    updateStaffPhotoPreview();
+  }catch(err){ alert('Could not read that image.'); }
+  e.target.value = '';
+});
+document.getElementById('staffPhotoRemoveBtn').addEventListener('click', ()=>{
+  staffModalState.picture = '';
+  updateStaffPhotoPreview();
+});
+document.getElementById('staffFieldName').addEventListener('input', ()=>{ if(!staffModalState.picture) updateStaffPhotoPreview(); });
+
+function openStaffModal({ mode, dept, person }){
+  staffModalState = { mode, dept, originalId: person ? person.id : null, picture: person ? (person.picture||'') : '' };
+  document.getElementById('staffModalTitle').textContent = mode==='add' ? 'Add Staff' : 'Edit Staff';
+  document.getElementById('staffFieldId').value = person ? person.id : '';
+  document.getElementById('staffFieldName').value = person ? person.name : '';
+  document.getElementById('staffFieldDept').value = dept || departments[0];
+  document.getElementById('staffFieldGender').value = person ? (person.gender||'') : '';
+  document.getElementById('staffFieldMobile').value = person ? (person.mobile||'') : '';
+  document.getElementById('staffFieldEmail').value = person ? (person.email||'') : '';
+  document.getElementById('staffModalError').style.display = 'none';
+  updateStaffPhotoPreview();
+  document.getElementById('staffModalOverlay').classList.remove('hidden');
+}
+function closeStaffModal(){ document.getElementById('staffModalOverlay').classList.add('hidden'); }
+document.getElementById('staffModalCancel').addEventListener('click', closeStaffModal);
+document.getElementById('staffModalSave').addEventListener('click', async ()=>{
+  const errEl = document.getElementById('staffModalError');
+  const id = document.getElementById('staffFieldId').value.trim();
+  const name = document.getElementById('staffFieldName').value.trim();
+  const dept = document.getElementById('staffFieldDept').value;
+  const gender = document.getElementById('staffFieldGender').value;
+  const mobile = document.getElementById('staffFieldMobile').value.trim();
+  const email = document.getElementById('staffFieldEmail').value.trim();
+  if(!id || !name){ errEl.textContent = 'Staff ID and Full Name are required.'; errEl.style.display = 'block'; return; }
+
+  if(!staffByDept[dept]) staffByDept[dept] = [];
+  const { mode, originalId } = staffModalState;
+
+  if(mode==='add'){
+    if(staffByDept[dept].some(p=>p.id===id)){ errEl.textContent = 'That Staff ID is already used in this department.'; errEl.style.display='block'; return; }
+    staffByDept[dept].push({ id, name, department:dept, gender, mobile, email, picture: staffModalState.picture });
+  } else {
+    // find the original record (it may currently sit in a different department bucket)
+    let oldDept = staffModalState.dept, person = null;
+    for(const d of departments){ const f = (staffByDept[d]||[]).find(p=>p.id===originalId); if(f){ oldDept = d; person = f; break; } }
+    if(!person) return;
+    if(id !== originalId && (staffByDept[dept]||[]).some(p=>p.id===id)){ errEl.textContent = 'That Staff ID is already used in this department.'; errEl.style.display='block'; return; }
+    person.id = id; person.name = name; person.department = dept; person.gender = gender; person.mobile = mobile; person.email = email; person.picture = staffModalState.picture;
+    if(dept !== oldDept){
+      staffByDept[oldDept] = staffByDept[oldDept].filter(p=>p!==person);
+      staffByDept[dept].push(person);
+    }
+  }
+  await storageSet(STORE.staff, staffByDept);
+  closeStaffModal();
+  renderAttendance(); renderDatabase(); renderDashboard();
+});
+
+/* ============================================================
+   IMPORT — shared by file upload and paste-from-Excel
+   ============================================================ */
+/* Turns a plain grid (array of arrays of cell text) into staff-shaped row objects.
+   If the first row looks like headers (contains words like Name/ID/Department/etc.),
+   it's used to map columns. If not, columns are read positionally in the order
+   Staff ID, Full Name, Department, Gender, Mobile Number, Email — so a raw paste
+   or a plain sheet with no header row still imports correctly. */
+function rowsFromGrid(grid){
+  if(!grid.length) return [];
+  const headerKeywords = /name|\bid\b|depart|dept|unit|gender|sex|mobile|phone|email/i;
+  const looksLikeHeader = grid[0].some(cell => headerKeywords.test(String(cell)));
+  if(looksLikeHeader){
+    const headers = grid[0].map(h=>String(h).trim());
+    return grid.slice(1).map(cells=>{
+      const row = {};
+      headers.forEach((h,i)=> row[h] = (cells[i]!==undefined ? String(cells[i]) : '').trim());
+      return row;
+    });
+  }
+  const positional = ['id','name','department','gender','mobile','email'];
+  return grid.map(cells=>{
+    const row = {};
+    positional.forEach((key,i)=> row[key] = (cells[i]!==undefined ? String(cells[i]) : '').trim());
+    return row;
+  });
+}
+/* Lets the person pick which sheet/tab to import when a workbook has more than one. */
+function pickWorkbookSheet(wb){
+  if(wb.SheetNames.length <= 1) return wb.SheetNames[0];
+  const list = wb.SheetNames.map((n,i)=>`${i+1}. ${n}`).join('\n');
+  const choice = prompt(`This file has ${wb.SheetNames.length} sheets:\n${list}\n\nType the number of the sheet to import from:`, '1');
+  const idx = parseInt(choice, 10) - 1;
+  return (idx>=0 && idx<wb.SheetNames.length) ? wb.SheetNames[idx] : wb.SheetNames[0];
+}
+/* ---- Column mapping modal: shown before every import so nothing gets
+   silently guessed wrong. Works for both file uploads and pastes. ---- */
+let pendingImportRows = null;
+let pendingImportFallbackDept = null;
+const IMPORT_FIELD_LABELS = { ignore:'— Ignore this column —', id:'Staff ID', name:'Full Name', department:'Department', gender:'Gender', mobile:'Mobile Number', email:'Email Address' };
+function guessFieldForHeader(headerText){
+  const h = String(headerText).toLowerCase();
+  if(/\bid\b/.test(h)) return 'id';
+  if(/name/.test(h)) return 'name';
+  if(/depart|dept|unit/.test(h)) return 'department';
+  if(/gender|sex/.test(h)) return 'gender';
+  if(/mobile|phone|tel|gsm|contact/.test(h)) return 'mobile';
+  if(/email|mail/.test(h)) return 'email';
+  return 'ignore';
+}
+function openColumnMapModal(grid, fallbackDept){
+  grid = grid.filter(r=>r.some(c=>String(c).trim()!==''));
+  if(!grid.length){ alert('No rows were found in that data.'); return; }
+
+  // A header row with merged or trailing-blank cells can come back shorter than
+  // the real data rows below it — pad every row to the widest row's length so
+  // no column is ever silently dropped from the mapping screen.
+  const width = Math.max(...grid.map(r=>r.length));
+  grid = grid.map(r=>{
+    const padded = r.slice();
+    while(padded.length < width) padded.push('');
+    return padded;
+  });
+  if(width < 2){
+    const sample = (grid[0] && grid[0][0] ? String(grid[0][0]) : '').slice(0, 160);
+    alert("Only one column of data was detected, so Staff ID and Full Name can't both be mapped.\n\n"
+      + "Here is exactly what was read for the first row:\n\"" + sample + "\"\n\n"
+      + "If that shows your whole row squashed into one piece of text, the separator between fields isn't one currently recognised.\n\n"
+      + "If you pasted data: try a different Column Separator on the paste screen (Tab, Comma, Semicolon, Pipe, or Multiple Spaces).\n"
+      + "If you uploaded a file: please confirm in Excel that the data is really split across separate columns (not one merged block of text).");
+    return;
+  }
+
+  const headerKeywords = /name|\bid\b|depart|dept|unit|gender|sex|mobile|phone|tel|gsm|contact|email|mail/i;
+  const looksLikeHeader = grid[0].some(cell => headerKeywords.test(String(cell)));
+  const positionalDefaults = ['id','name','department','gender','mobile','email'];
+  let headers, dataRows;
+  if(looksLikeHeader){ headers = grid[0].map(h=>String(h).trim() || '(blank)'); dataRows = grid.slice(1); }
+  else { headers = grid[0].map((_,i)=>'Column '+(i+1)); dataRows = grid; }
+
+  pendingImportRows = dataRows;
+  pendingImportFallbackDept = fallbackDept;
+
+  const previewRows = dataRows.slice(0,3);
+  let html = '<div class="tablewrap"><table><thead><tr>';
+  headers.forEach((h,i)=>{
+    const guess = looksLikeHeader ? guessFieldForHeader(h) : (positionalDefaults[i] || 'ignore');
+    html += `<th style="min-width:150px;">
+      <div style="font-size:11px; color:var(--ink-soft); text-transform:none; letter-spacing:0; margin-bottom:5px; font-weight:600;">${h}</div>
+      <select class="cellinput colmap-select" data-colindex="${i}" style="border:1px solid var(--paper-line); width:100%;">
+        ${Object.keys(IMPORT_FIELD_LABELS).map(f=>`<option value="${f}" ${f===guess?'selected':''}>${IMPORT_FIELD_LABELS[f]}</option>`).join('')}
+      </select></th>`;
+  });
+  html += '</tr></thead><tbody>';
+  previewRows.forEach(row=>{
+    html += '<tr>' + headers.map((h,i)=>`<td style="font-size:12px; color:var(--ink-soft);">${row[i]!==undefined && row[i]!==null ? String(row[i]) : ''}</td>`).join('') + '</tr>';
+  });
+  html += '</tbody></table></div>';
+  if(dataRows.length > 3){
+    html += `<p style="font-size:11.5px; color:var(--ink-soft); margin-top:8px;">…and ${dataRows.length-3} more row(s), not shown here.</p>`;
+  }
+
+  document.getElementById('mapColumnsTableWrap').innerHTML = html;
+  document.getElementById('mapColumnsCount').textContent = dataRows.length;
+  document.getElementById('mapColumnsAutoId').checked = false;
+  document.getElementById('mapColumnsError').style.display = 'none';
+  document.getElementById('mapColumnsModalOverlay').classList.remove('hidden');
+}
+document.getElementById('mapColumnsCancel').addEventListener('click', ()=>{
+  document.getElementById('mapColumnsModalOverlay').classList.add('hidden');
+  pendingImportRows = null;
+});
+document.getElementById('mapColumnsConfirm').addEventListener('click', async ()=>{
+  const errEl = document.getElementById('mapColumnsError');
+  const autoGenerateId = document.getElementById('mapColumnsAutoId').checked;
+  const selects = [...document.querySelectorAll('.colmap-select')];
+  const mapping = {};
+  selects.forEach(s=>{ mapping[s.dataset.colindex] = s.value; });
+  const usedFields = Object.values(mapping);
+  const missing = [];
+  if(!autoGenerateId && !usedFields.includes('id')) missing.push('Staff ID');
+  if(!usedFields.includes('name')) missing.push('Full Name');
+  if(missing.length){
+    errEl.textContent = `Please map at least one column to: ${missing.join(' and ')}. Use the dropdowns above each column to choose${!autoGenerateId ? ', or tick the "No Staff ID column" box below if your data has none' : ''}.`;
+    errEl.style.display = 'block';
+    return;
+  }
+  const rows = pendingImportRows.map(rowArr=>{
+    const obj = {};
+    Object.keys(mapping).forEach(colIdx=>{
+      const field = mapping[colIdx];
+      if(field==='ignore') return;
+      const v = rowArr[colIdx];
+      obj[field] = (v!==undefined && v!==null) ? String(v).trim() : '';
+    });
+    return obj;
+  });
+  const { added, skipped, reasons } = importStaffRows(rows, pendingImportFallbackDept, { autoGenerateId });
+  await storageSet(STORE.staff, staffByDept);
+  renderAttendance(); renderDashboard(); renderDatabase();
+  document.getElementById('mapColumnsModalOverlay').classList.add('hidden');
+  pendingImportRows = null;
+  let msg = `Import complete: ${added} staff added.`;
+  if(skipped){
+    const parts = [];
+    if(reasons.blankId) parts.push(`${reasons.blankId} had no Staff ID`);
+    if(reasons.blankName) parts.push(`${reasons.blankName} had no Full Name`);
+    if(reasons.duplicate) parts.push(`${reasons.duplicate} had a Staff ID already used in that department`);
+    msg += `\n${skipped} row(s) skipped — ${parts.join(', ')}.`;
+  }
+  alert(msg);
+});
+
+function importStaffRows(rows, fallbackDept, opts={}){
+  const findKey = (row, pattern) => Object.keys(row).find(k => pattern.test(k));
+  let added = 0;
+  const reasons = { blankId: 0, blankName: 0, duplicate: 0 };
+  let autoIdCounter = 1;
+  rows.forEach(row=>{
+    const nameKey = findKey(row, /name/i);
+    const idKey = findKey(row, /\bid\b/i);
+    const deptKey = findKey(row, /depart|dept|unit/i);
+    const genderKey = findKey(row, /gender|sex/i);
+    const mobileKey = findKey(row, /mobile|phone/i);
+    const emailKey = findKey(row, /email/i);
+    const name = nameKey ? String(row[nameKey]).trim() : '';
+    let id = idKey ? String(row[idKey]).trim() : '';
+    let dept = deptKey ? String(row[deptKey]).trim() : fallbackDept;
+    const gender = genderKey ? String(row[genderKey]).trim() : '';
+    const mobile = mobileKey ? String(row[mobileKey]).trim() : '';
+    const email = emailKey ? String(row[emailKey]).trim() : '';
+    if(!name && !id){ return; } // fully blank row, ignore silently
+
+    if(!id){
+      if(opts.autoGenerateId){
+        const prefix = (dept || fallbackDept || 'STF').replace(/\s+/g,'').slice(0,4).toUpperCase();
+        do { id = prefix + '-' + String(autoIdCounter++).padStart(4,'0'); }
+        while(Object.values(staffByDept).some(list=>list.some(p=>p.id===id)));
+      } else {
+        reasons.blankId++; return;
+      }
+    }
+    if(!name){ reasons.blankName++; return; }
+
+    const matchedDept = departments.find(d=>d.toLowerCase()===dept.toLowerCase());
+    dept = matchedDept || fallbackDept;
+    if(!staffByDept[dept]) staffByDept[dept] = [];
+    if(staffByDept[dept].some(p=>p.id===id)){ reasons.duplicate++; return; }
+    staffByDept[dept].push({ id, name, department:dept, gender, mobile, email, picture:'' });
+    added++;
+  });
+  const skipped = reasons.blankId + reasons.blankName + reasons.duplicate;
+  return { added, skipped, reasons };
+}
+
+/* ---- Excel / CSV file upload (headers optional) ---- */
+document.getElementById('importExcelBtn').addEventListener('click', ()=>{
+  document.getElementById('excelFileInput').click();
+});
+document.getElementById('excelFileInput').addEventListener('change', async e=>{
+  const file = e.target.files[0];
+  if(!file) return;
+  const defaultDept = document.getElementById('deptSelect').value;
+  try{
+    const data = await file.arrayBuffer();
+    const wb = XLSX.read(data, {type:'array'});
+    const sheet = wb.Sheets[pickWorkbookSheet(wb)];
+    const grid = XLSX.utils.sheet_to_json(sheet, {header:1, defval:''}).filter(r=>r.some(c=>String(c).trim()!==''));
+    if(!grid.length){ alert('That file has no rows to import.'); return; }
+    openColumnMapModal(grid, defaultDept);
+  }catch(err){
+    alert('Could not read that file. Please make sure it is a valid spreadsheet file.');
+    console.error(err);
+  }
+  e.target.value = '';
+});
+
+/* ---- Paste from Excel (headers optional) ---- */
+function openPasteModal(){
+  document.getElementById('pasteTextarea').value = '';
+  document.getElementById('pasteModalError').style.display = 'none';
+  document.getElementById('pasteFallbackDept').value = document.getElementById('deptSelect').value;
+  document.getElementById('pasteDelimiter').value = 'auto';
+  document.getElementById('pasteModalOverlay').classList.remove('hidden');
+}
+document.getElementById('pasteExcelBtn').addEventListener('click', openPasteModal);
+document.getElementById('dbPasteExcelBtn').addEventListener('click', openPasteModal);
+document.getElementById('pasteModalCancel').addEventListener('click', ()=>{
+  document.getElementById('pasteModalOverlay').classList.add('hidden');
+});
+document.getElementById('pasteModalImport').addEventListener('click', ()=>{
+  const errEl = document.getElementById('pasteModalError');
+  const raw = document.getElementById('pasteTextarea').value.trim();
+  if(!raw){ errEl.textContent = 'Paste some rows first.'; errEl.style.display = 'block'; return; }
+  const fallbackDept = document.getElementById('pasteFallbackDept').value;
+  const delimChoice = document.getElementById('pasteDelimiter').value;
+  const lines = raw.split(/\r?\n/).filter(l=>l.trim().length);
+  if(!lines.length){ errEl.textContent = 'Paste at least one row.'; errEl.style.display = 'block'; return; }
+
+  let splitFn;
+  if(delimChoice === 'tab') splitFn = l => l.split('\t');
+  else if(delimChoice === 'comma') splitFn = l => l.split(',');
+  else if(delimChoice === 'semicolon') splitFn = l => l.split(';');
+  else if(delimChoice === 'pipe') splitFn = l => l.split('|');
+  else if(delimChoice === 'spaces') splitFn = l => l.trim().split(/\s{2,}/);
+  else {
+    // auto-detect: tab, then pipe, then semicolon, then comma, then (as a last
+    // resort, since a plain paste with no real delimiter would otherwise
+    // collapse into one column and silently break the import) 2+ spaces.
+    if(lines[0].includes('\t')) splitFn = l => l.split('\t');
+    else if(lines[0].includes('|')) splitFn = l => l.split('|');
+    else if(lines[0].includes(';')) splitFn = l => l.split(';');
+    else if(lines[0].includes(',')) splitFn = l => l.split(',');
+    else splitFn = l => l.trim().split(/\s{2,}/);
+  }
+  const grid = lines.map(l => splitFn(l).map(c => c.trim().replace(/^"(.*)"$/, '$1').trim()));
+
+  errEl.style.display = 'none';
+  document.getElementById('pasteModalOverlay').classList.add('hidden');
+  openColumnMapModal(grid, fallbackDept);
+});
+
+/* ============================================================
+   REPORTS
+   ============================================================ */
+let currentReportPeriod = 'Daily';
+function renderReport(period){
+  currentReportPeriod = period;
+  const range = getPeriodRange(period);
+  const fmtDate = d => d.toLocaleDateString('en-GB', {day:'2-digit', month:'short', year:'numeric'});
+
+  let present=0, total=0, late=0, absent=0;
+  const perDept = {};
+  departments.forEach(d=>{ perDept[d] = {present:0, late:0, absent:0, total:0}; });
+  Object.keys(attendance).forEach(key=>{
+    const [dept, dateStr] = key.split('__');
+    const d = parseFlexDate(dateStr);
+    if(!d || d < range.start || d > range.end) return;
+    Object.values(attendance[key]).forEach(v=>{
+      total++;
+      if(v==='P'){ present++; perDept[dept].present++; }
+      else if(v==='L'){ present++; late++; perDept[dept].late++; }
+      else { absent++; perDept[dept].absent++; }
+      perDept[dept].total++;
+    });
+  });
+  const rate = total ? Math.round((present/total)*100) : null;
+  const totalStaff = departments.reduce((s,d)=>s+(staffByDept[d]||[]).length,0);
+
+  const host = document.getElementById('reportPrintArea');
+  host.innerHTML = `
+    <div class="rhead">
+      <div>
+        <h2>Personal Service Department</h2>
+        <p>Living Faith Church Worldwide — ${period} Attendance Report<br>${fmtDate(range.start)} to ${fmtDate(range.end)}</p>
+      </div>
+      <div class="rmeta">Generated ${new Date().toLocaleString('en-GB',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'})}<br>By ${currentUser ? currentUser.name : '—'}</div>
+    </div>
+    <div class="kpirow">
+      <div class="kpibox"><div class="l">Total staff</div><div class="v">${totalStaff}</div></div>
+      <div class="kpibox"><div class="l">Attendance rate</div><div class="v">${rate!==null ? rate+'%' : 'No data'}</div></div>
+      <div class="kpibox"><div class="l">Present / Late</div><div class="v">${present}</div></div>
+      <div class="kpibox"><div class="l">Absent</div><div class="v">${absent}</div></div>
+    </div>
+    <h3>By Department</h3>
+    <table>
+      <thead><tr><th>Department</th><th>Staff Strength</th><th>Present</th><th>Late</th><th>Absent</th><th>Rate</th></tr></thead>
+      <tbody>
+        ${departments.map(d=>{
+          const p = perDept[d];
+          const r = p.total ? Math.round(((p.present+p.late)/p.total)*100)+'%' : '—';
+          return `<tr><td>${d}</td><td>${(staffByDept[d]||[]).length}</td><td>${p.present}</td><td>${p.late}</td><td>${p.absent}</td><td>${r}</td></tr>`;
+        }).join('')}
+      </tbody>
+    </table>
+  `;
+}
+document.querySelectorAll('#sec-reports [data-report]').forEach(chip=>{
+  chip.addEventListener('click', ()=>{
+    document.querySelectorAll('#sec-reports [data-report]').forEach(c=>c.classList.remove('active'));
+    chip.classList.add('active');
+    renderReport(chip.dataset.report);
+  });
+});
+document.getElementById('printReportBtn').addEventListener('click', ()=>{ window.print(); });
+
+/* ============================================================
+   STAFF DATABASE
+   ============================================================ */
+function populateDbDeptFilter(){
+  const sel = document.getElementById('dbDeptFilter');
+  const keep = sel.value;
+  sel.innerHTML = '<option value="all">All Departments</option>' + departments.map(d=>`<option value="${d}">${d}</option>`).join('');
+  if([...sel.options].some(o=>o.value===keep)) sel.value = keep;
+}
+function deptOptionsHtml(selected){
+  return departments.map(d=>`<option value="${d}" ${d===selected?'selected':''}>${d}</option>`).join('');
+}
+function genderOptionsHtml(selected){
+  return ['','Male','Female'].map(g=>`<option value="${g}" ${g===selected?'selected':''}>${g||'Select…'}</option>`).join('');
+}
+function renderDatabase(){
+  populateDbDeptFilter();
+  const q = document.getElementById('dbSearch').value.trim().toLowerCase();
+  const deptFilter = document.getElementById('dbDeptFilter').value;
+  const body = document.getElementById('dbTableBody');
+  body.innerHTML = '';
+  let count = 0;
+  departments.forEach(dept=>{
+    if(deptFilter!=='all' && deptFilter!==dept) return;
+    (staffByDept[dept]||[]).forEach(person=>{
+      if(q && !(person.name.toLowerCase().includes(q) || person.id.toLowerCase().includes(q))) return;
+      count++;
+      const tr = document.createElement('tr');
+      tr.innerHTML = `<td><button class="photo-cell-btn" data-photodept="${dept}" data-photoid="${person.id}" title="Click to change photo">${renderAvatar(person)}</button></td>
+        <td><input class="cellinput" type="text" value="${person.name.replace(/"/g,'&quot;')}" data-dept="${dept}" data-id="${person.id}" data-field="name"></td>
+        <td><input class="cellinput" type="text" style="font-family:'IBM Plex Mono',monospace; font-size:12px;" value="${person.id}" data-dept="${dept}" data-id="${person.id}" data-field="id"></td>
+        <td><select class="cellinput" data-dept="${dept}" data-id="${person.id}" data-field="department">${deptOptionsHtml(dept)}</select></td>
+        <td><select class="cellinput" data-dept="${dept}" data-id="${person.id}" data-field="gender">${genderOptionsHtml(person.gender||'')}</select></td>
+        <td><input class="cellinput" type="text" value="${(person.mobile||'').replace(/"/g,'&quot;')}" data-dept="${dept}" data-id="${person.id}" data-field="mobile"></td>
+        <td><input class="cellinput" type="text" value="${(person.email||'').replace(/"/g,'&quot;')}" data-dept="${dept}" data-id="${person.id}" data-field="email"></td>
+        <td><button class="btn ghost sm" data-dbremove="${person.id}" data-dbdept="${dept}">Remove</button></td>`;
+      body.appendChild(tr);
+    });
+  });
+  document.getElementById('dbEmptyNote').style.display = count ? 'none' : 'block';
+}
+
+/* ---- inline cell editing: fires on blur (text) or change (select) ---- */
+document.getElementById('dbTableBody').addEventListener('change', async e=>{
+  const el = e.target;
+  const dept = el.dataset.dept, id = el.dataset.id, field = el.dataset.field;
+  if(!dept || !id || !field) return;
+  const roster = staffByDept[dept] || [];
+  const person = roster.find(p=>p.id===id);
+  if(!person) return;
+
+  if(field === 'id'){
+    const newId = el.value.trim();
+    if(!newId){ el.value = person.id; return; }
+    if(newId !== person.id && roster.some(p=>p.id===newId)){
+      alert('That Staff ID is already used in this department.');
+      el.value = person.id; return;
+    }
+    person.id = newId;
+    await storageSet(STORE.staff, staffByDept);
+    renderDatabase(); renderAttendance(); renderDashboard();
+    return;
+  }
+  if(field === 'department'){
+    const newDept = el.value;
+    if(newDept === dept) return;
+    if((staffByDept[newDept]||[]).some(p=>p.id===person.id)){
+      alert('That Staff ID already exists in the target department. Change the Staff ID first, then move the department.');
+      el.value = dept; return;
+    }
+    staffByDept[dept] = roster.filter(p=>p!==person);
+    if(!staffByDept[newDept]) staffByDept[newDept] = [];
+    person.department = newDept;
+    staffByDept[newDept].push(person);
+    await storageSet(STORE.staff, staffByDept);
+    renderDatabase(); renderAttendance(); renderDashboard();
+    return;
+  }
+  // name, gender, mobile, email
+  person[field] = el.value.trim ? el.value.trim() : el.value;
+  await storageSet(STORE.staff, staffByDept);
+  renderAttendance(); renderDashboard();
+});
+
+/* ---- remove row ---- */
+document.getElementById('dbTableBody').addEventListener('click', async e=>{
+  const removeId = e.target.dataset.dbremove;
+  const photoDept = e.target.closest('[data-photodept]') ? e.target.closest('[data-photodept]').dataset.photodept : null;
+  const photoId = e.target.closest('[data-photoid]') ? e.target.closest('[data-photoid]').dataset.photoid : null;
+  const dept = e.target.dataset.dbdept;
+  if(removeId){
+    const roster = staffByDept[dept] || [];
+    const person = roster.find(p=>p.id===removeId);
+    if(!person) return;
+    if(!confirm(`Remove ${person.name} from ${dept}? This cannot be undone.`)) return;
+    staffByDept[dept] = roster.filter(p=>p.id!==removeId);
+    await storageSet(STORE.staff, staffByDept);
+    renderDatabase(); renderAttendance(); renderDashboard();
+  } else if(photoDept && photoId){
+    dbPhotoEditTarget = { dept: photoDept, id: photoId };
+    document.getElementById('dbPhotoInput').click();
+  }
+});
+let dbPhotoEditTarget = null;
+document.getElementById('dbPhotoInput').addEventListener('change', async e=>{
+  const file = e.target.files[0];
+  if(!file || !dbPhotoEditTarget) return;
+  const { dept, id } = dbPhotoEditTarget;
+  const person = (staffByDept[dept]||[]).find(p=>p.id===id);
+  if(person){
+    try{
+      person.picture = await resizeImageToDataURL(file, 200);
+      await storageSet(STORE.staff, staffByDept);
+      renderDatabase(); renderAttendance();
+    }catch(err){ alert('Could not read that image.'); }
+  }
+  e.target.value = '';
+});
+
+/* ---- add a blank editable row directly into the sheet ---- */
+document.getElementById('dbAddBtn').addEventListener('click', async ()=>{
+  const dept = document.getElementById('dbDeptFilter').value !== 'all' ? document.getElementById('dbDeptFilter').value : departments[0];
+  if(!staffByDept[dept]) staffByDept[dept] = [];
+  let n = 1;
+  while(staffByDept[dept].some(p=>p.id === 'NEW-'+n)) n++;
+  staffByDept[dept].push({ id:'NEW-'+n, name:'New Staff', department:dept, gender:'', mobile:'', email:'', picture:'' });
+  await storageSet(STORE.staff, staffByDept);
+  renderDatabase(); renderAttendance(); renderDashboard();
+});
+document.getElementById('dbSearch').addEventListener('input', renderDatabase);
+document.getElementById('dbDeptFilter').addEventListener('change', renderDatabase);
+
+/* ---- Excel/CSV upload directly into the Staff Database sheet ---- */
+document.getElementById('dbImportExcelBtn').addEventListener('click', ()=>{
+  document.getElementById('dbExcelFileInput').click();
+});
+document.getElementById('dbExcelFileInput').addEventListener('change', async e=>{
+  const file = e.target.files[0];
+  if(!file) return;
+  const fallbackDept = document.getElementById('dbDeptFilter').value !== 'all' ? document.getElementById('dbDeptFilter').value : departments[0];
+  try{
+    const data = await file.arrayBuffer();
+    const wb = XLSX.read(data, {type:'array'});
+    const sheet = wb.Sheets[pickWorkbookSheet(wb)];
+    const grid = XLSX.utils.sheet_to_json(sheet, {header:1, defval:''}).filter(r=>r.some(c=>String(c).trim()!==''));
+    if(!grid.length){ alert('That file has no rows to import.'); return; }
+    openColumnMapModal(grid, fallbackDept);
+  }catch(err){
+    alert('Could not read that file. Please make sure it is a valid spreadsheet file.');
+    console.error(err);
+  }
+  e.target.value = '';
+});
+
+/* ============================================================
+   AUTOMATION — daily rollover + background live sync
+   ============================================================ */
+let autoTrackToday = true;
+document.getElementById('attDate').addEventListener('change', ()=>{ autoTrackToday = false; });
+
+function renderEverything(){
+  renderAccounts();
+  renderAttendance();
+  renderDatabase();
+  renderDashboard();
+  if(document.querySelector('.navtab[data-target="reports"]').classList.contains('active')) renderReport(currentReportPeriod);
+}
+setInterval(()=>{
+  if(!currentUser) return;
+  const nowToday = todayStr();
+  if(autoTrackToday && document.getElementById('attDate').value !== nowToday){
+    document.getElementById('attDate').value = nowToday;
+    renderAttendance(); renderDashboard(); stampLastUpdated();
+  }
+}, 60*1000);
+
+async function pollForUpdates(){
+  if(!currentUser) return;
+  setSyncing(true);
+  const [st, at, ac] = await Promise.all([
+    storageGet(STORE.staff, null),
+    storageGet(STORE.attendance, null),
+    storageGet(STORE.accounts, null)
+  ]);
+  if(st) staffByDept = st;
+  if(at) attendance = at;
+  if(ac) accounts = ac;
+  await migrateToSingleDepartment();
+  renderEverything();
+  setSyncing(false);
+  stampLastUpdated();
+}
+setInterval(pollForUpdates, 45*1000);
+document.addEventListener('visibilitychange', ()=>{
+  if(document.visibilityState === 'visible') pollForUpdates();
+});
+
+/* ============================================================
+   BOOT
+   ============================================================ */
+async function migrateToSingleDepartment(){
+  let touched = false;
+  const target = "LFC Staffs";
+  if(!staffByDept[target]) staffByDept[target] = [];
+
+  FORMER_DEPARTMENTS.forEach(oldDept=>{
+    if(staffByDept[oldDept] && staffByDept[oldDept].length){
+      staffByDept[oldDept].forEach(person=>{
+        // avoid duplicate Staff IDs when merging
+        if(!staffByDept[target].some(p=>p.id===person.id)){
+          person.department = target;
+          staffByDept[target].push(person);
+        }
+      });
+      touched = true;
+    }
+    if(staffByDept[oldDept] !== undefined){ delete staffByDept[oldDept]; touched = true; }
+  });
+
+  const renamedAttendance = {};
+  let attTouched = false;
+  Object.keys(attendance).forEach(key=>{
+    const sepIdx = key.lastIndexOf('__');
+    const dept = key.slice(0, sepIdx);
+    const dateStr = key.slice(sepIdx+2);
+    if(FORMER_DEPARTMENTS.includes(dept)){
+      const newKey = target + '__' + dateStr;
+      if(!renamedAttendance[newKey]) renamedAttendance[newKey] = {};
+      Object.assign(renamedAttendance[newKey], attendance[key]);
+      attTouched = true;
+    } else {
+      renamedAttendance[key] = attendance[key];
+    }
+  });
+  if(attTouched){ attendance = renamedAttendance; touched = true; }
+
+  if(touched){
+    await storageSet(STORE.staff, staffByDept);
+    await storageSet(STORE.attendance, attendance);
+  }
+}
+
+async function startApp(){
+  document.getElementById('loadingOverlay').classList.remove('hidden');
+  document.getElementById('loadingText').textContent = 'Loading live attendance data…';
+  document.getElementById('attDate').value = todayStr();
+  populateDeptSelect();
+  const [st, at] = await Promise.all([
+    storageGet(STORE.staff, null),
+    storageGet(STORE.attendance, null)
+  ]);
+  if(st) staffByDept = st; else await storageSet(STORE.staff, staffByDept);
+  if(at) attendance = at;
+  await migrateToSingleDepartment();
+  document.getElementById('sessionName').textContent = currentUser.name;
+  document.getElementById('sessionRole').textContent = ROLE_LABELS[currentUser.role] || currentUser.role;
+  renderAccounts();
+  renderAttendance();
+  renderDatabase();
+  renderDashboard();
+  stampLastUpdated();
+  document.getElementById('loadingOverlay').classList.add('hidden');
+}
+
+(async function boot(){
+  await bootAccounts();
+  populateLoginNames();
+  document.getElementById('loadingOverlay').classList.add('hidden');
+  document.getElementById('loginOverlay').classList.remove('hidden');
+})();
+</script>
+</body>
+</html>
